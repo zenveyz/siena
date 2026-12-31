@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Мои сайты | Siena</title>
+<!-- Страница открыта всем, у кого есть адрес. Пароли, ключи и данные клиентов сюда не добавлять. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@600&display=swap">
+<style>
+:root{--ink:#2a1330;--soft:#5d4763;--line:#ecd9c6}
+*{box-sizing:border-box;margin:0;min-width:0}[hidden]{display:none!important}
+body{color:var(--ink);background:#fff7ee;font:500 16px/1.4 "Golos Text","Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:320px 1fr;height:100vh;height:100dvh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #2a4fb0;outline-offset:2px}
+aside{background:#ffc46b;padding:22px 16px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+h1{font:600 25px Unbounded,"Segoe UI",sans-serif;letter-spacing:-.03em;padding:0 8px}
+#sum{padding:0 8px;margin-top:6px}
+#list{display:grid;gap:8px}
+.site{width:100%;padding:13px 15px;border-radius:20px;background:#fff6;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.site[aria-pressed=true]{background:#fff}
+.site b{font-weight:600;font-size:17px}.site small{color:var(--soft);font-size:14px;grid-column:1/-1}
+.st{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}.st::before{content:"";width:9px;height:9px;border-radius:9px;background:#9c8a9f}.st.ok::before{background:#1f8f5f}.st.bad{color:#b3202c}.st.bad::before{background:#d3303c}
+main{display:grid;grid-template-rows:auto 1fr;height:100%;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.seg{display:flex;background:#f7e6d3;border-radius:24px;padding:4px}.seg button{min-height:40px;padding:0 16px;border-radius:20px;font-weight:600;font-size:15px}.seg [aria-pressed=true]{background:#fff}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:26px;background:var(--ink);color:#fff;font-weight:600;font-size:15px}.btn.lt{background:#fff;color:var(--ink)}
+#open{margin-left:auto}
+.view{padding:18px;display:grid;place-items:center;overflow:hidden}
+iframe{border:0;width:100%;height:100%;background:#fff;border-radius:18px;box-shadow:0 0 0 1px var(--line)}
+.phone iframe{width:min(390px,100%);height:min(844px,100%)}
+#hint{color:var(--soft);font-size:15px;flex-basis:100%}
+@media(max-width:760px){body{display:block;height:auto}aside{padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px}main{height:auto;overflow:visible;display:block}.bar{padding:14px}#size{display:none}#open{margin-left:0}.view{padding:0 14px 18px;height:80vh}.phone iframe{width:100%;height:100%}}
+</style>
+</head>
+<body>
+<aside><div><h1>Мои сайты</h1><p id="sum" role="status">Проверяю…</p></div><div id="list"></div><button class="btn lt" id="again" style="justify-content:center">Проверить ещё раз</button></aside>
+<main><div class="bar"><div class="seg" id="mode" role="group" aria-label="Что показать"><button data-v="site">Сайт</button><button data-v="admin">Админка</button></div><div class="seg" id="size" role="group" aria-label="Размер"><button data-v="wide">Компьютер</button><button data-v="phone">Телефон</button></div><a class="btn" id="open" target="_blank" rel="noopener">Открыть отдельно</a><p id="hint" hidden></p></div><div class="view"></div></main>
+<script>
+// Новый сайт — новая строка. admin: где у сайта вход для владельца, hint: подсказка к нему
+const SITES = [
+  { name: 'Главная', url: 'https://siena.uz/' },
+  { name: 'Стоматология', url: 'https://stom.siena.uz/', admin: 'admin.html' },
+  { name: 'Ресторан', url: 'https://menu.siena.uz/', admin: 'admin.html' },
+  { name: 'Учебный центр', url: 'https://zvonok.siena.uz/', admin: '', hint: 'У Zvonok админка на том же адресе: выбери человека в разделе «Администрация». Первый раз открывается несколько секунд.' }];
+const $ = (q) => document.querySelector(q);
+let at = 1, mode = 'site', size = 'wide';
+const press = (box, v) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === String(v)));
+$('#list').innerHTML = SITES.map((s, i) => `<button class="site" data-v="${i}"><b>${s.name}</b><span class="st">…</span><small>${new URL(s.url).host}</small><small class="when"></small></button>`).join('');
+function show() {
+  const s = SITES[at]; if (s.admin === undefined) mode = 'site';
+  $('#mode').hidden = s.admin === undefined; press($('#list'), at); press($('#mode'), mode); press($('#size'), size);
+  const url = mode === 'admin' ? new URL(s.admin, s.url).href : s.url;
+  $('#hint').hidden = !(mode === 'admin' && s.hint); $('#hint').textContent = s.hint || ''; $('#open').href = url;
+  $('.view').className = `view ${size}`;
+  if ($('iframe')?.src !== url) $('.view').replaceChildren(Object.assign(document.createElement('iframe'), { src: url, title: `${s.name}: ${mode === 'admin' ? 'админка' : 'сайт'}` }));
+}
+async function check() {
+  $('#sum').textContent = 'Проверяю…'; $('#again').disabled = true;
+  const good = await Promise.all(SITES.map(async (s, i) => {
+    const row = $('#list').children[i], st = row.querySelector('.st'), when = row.querySelector('.when');
+    try {
+      const r = await fetch(s.url, { cache: 'no-store', signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(`ошибка ${r.status}`);
+      const d = new Date(r.headers.get('last-modified') || NaN); st.className = 'st ok'; st.textContent = 'Работает';
+      when.textContent = isNaN(d) ? '' : `Обновлён ${d.toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`; return true;
+    } catch (e) { st.className = 'st bad'; st.textContent = 'Не открылся'; when.textContent = /^ошибка/.test(e.message) ? `Сервер ответил: ${e.message}` : 'Проверь интернет или настройки адреса'; return false; }
+  }));
+  const n = good.filter(Boolean).length; $('#sum').textContent = n === SITES.length ? 'Все сайты работают' : `Работают ${n} из ${SITES.length}`; $('#again').disabled = false;
+}
+$('#list').onclick = (e) => { const b = e.target.closest('button'); if (b) { at = Number(b.dataset.v); show(); if (matchMedia('(max-width:760px)').matches) $('main').scrollIntoView({ behavior: 'smooth' }); } };
+$('#mode').onclick = (e) => { const b = e.target.closest('button'); if (b) { mode = b.dataset.v; show(); } };
+$('#size').onclick = (e) => { const b = e.target.closest('button'); if (b) { size = b.dataset.v; show(); } };
+$('#again').onclick = check;
+show(); check();
+</script>
+</body>
+</html>
