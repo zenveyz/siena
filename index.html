@@ -2149,6 +2149,40 @@ if (!FORM) (() => {
   document.documentElement.addEventListener('pointerleave', off);
 
   // ===== ГЛАВНАЯ =====
+  // Public catalogue from Siena's Worker. Booking opens on the Worker origin.
+  const WORKER = 'https://siena.kosmic-sv.workers.dev';
+  let venueRequest;
+  function publicVenues() {
+    if (!venueRequest) venueRequest = fetch(WORKER + '/api/venues', { signal: AbortSignal.timeout(8000) })
+      .then(r => { if (!r.ok) throw new Error('catalogue'); return r.json(); })
+      .then(d => { if (!Array.isArray(d.venues)) throw new Error('catalogue'); return d.venues; })
+      .catch(e => { venueRequest = null; throw e; });
+    return venueRequest;
+  }
+  async function mountPublicVenues() {
+    const scene = document.querySelector('.scene');
+    if (!scene) return;
+    const section = document.createElement('section');
+    section.className = 'wrap';
+    const title = document.createElement('h2'); title.textContent = t('Заведения Siena');
+    const content = document.createElement('div'); content.className = 'shops';
+    section.append(title, content); scene.before(section);
+    const link = (name, url) => {
+      const a = document.createElement('a'); a.className = 'btn'; a.textContent = name; a.href = url; return a;
+    };
+    try {
+      const venues = await publicVenues();
+      if (!section.isConnected) return;
+      for (const v of venues) {
+        if (!/^[a-z0-9]+$/.test(v.cat) || !/^[a-z0-9]+$/.test(v.id)) continue;
+        content.append(link(String(v.name || v.id) + ' · ' + String(v.area || ''), WORKER + '/#' + v.cat + '-' + v.id));
+      }
+      if (!content.children.length) content.append(link(t('Открыть Siena'), WORKER + '/'));
+    } catch {
+      if (section.isConnected) content.append(link(t('Открыть каталог Siena'), WORKER + '/'));
+    }
+  }
+
   function home() {
     document.title = t('Siena: онлайн-запись');
     const scene = view === 'house'
@@ -2157,6 +2191,7 @@ if (!FORM) (() => {
     app.innerHTML = `<div class="home"><svg class="stars" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#fff">${[[30, 40], [90, 90], [150, 30], [215, 110], [270, 48], [330, 95], [375, 30], [55, 150], [180, 165], [300, 170], [120, 200], [360, 190]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? .9 : 1.5}"/>`).join('')}</g></svg><header class="bar"><span class="logo">siena</span><div class="links">${LINKS.map(([h, n]) => `<a href="#${h}">${t(n)}</a>`).join('')}</div><div class="seg" role="group" aria-label="${t('Вид')}"><button data-act="view" data-v="house" aria-pressed="${view === 'house'}">${ic('house')}<span>${t('Дом')}</span></button><button data-act="view" data-v="street" aria-pressed="${view === 'street'}">${ic('street')}<span>${t('Улица')}</span></button></div>${langBox()}<button class="menu" data-act="menu" aria-label="${t('Меню')}">${ic('menu')}</button></header>
       <div class="hero"><h1>${t(view === 'house' ? 'Куда вас записать?' : 'Все заведения на одной площади')}</h1><p>${t('Выберите, куда идёте, и откройте сайт')}</p><div class="find">${ic('find')}<input id="q" type="search" placeholder="${t('Найти заведение или услугу')}" aria-label="${t('Найти заведение или услугу')}" autocomplete="off"><div class="res" hidden></div></div></div>
       <div class="scene"><svg class="hills" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170Q240 60 540 150T1200 90V400H0z" fill="#f08568"/></svg><button class="sky" data-act="sky" aria-label="${upcoming()}"></button>${scene}<div class="ground">${view === 'street' ? `<div class="dots"><button class="ar" data-act="step" data-v="-1" aria-label="${t('Назад')}">${ic('left')}</button>${SITES.map((c, i) => `<button data-act="dot" data-v="${i}" aria-label="${t(c.name)}"><i></i></button>`).join('')}<button class="ar" data-act="step" data-v="1" aria-label="${t('Вперёд')}">${ic('right')}</button></div>` : ''}</div></div><button class="btn add" data-act="add">+ ${t('Добавить своё заведение')}</button></div>${foot()}`;
+    mountPublicVenues();
     const st = $('.street'); if (st) { const mark = () => { const k = Math.round(st.scrollLeft / ((st.scrollWidth - st.clientWidth) / (SITES.length - 1) || 1)); document.querySelectorAll('.dots [data-act=dot]').forEach((b, i) => { if (i === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }; st.addEventListener('scroll', mark, { passive: true }); mark(); }
     pet();
     $('#q').addEventListener('input', (e) => {
