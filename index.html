@@ -149,6 +149,30 @@ footer{background:var(--ink);color:#fbeedd;padding:34px 24px calc(34px + var(--b
  .district-ground-bar{min-height:68px;padding:12px 16px calc(20px + var(--b));font-size:13px}
 }
 
+
+/* Clinic details */
+.clinic-detail{min-height:100vh;background:#faf2e9;color:#392238;color-scheme:light}
+.clinic-top{background:#ffe2af}
+.clinic-wrap{width:min(1000px,calc(100% - 48px));margin:0 auto}
+.clinic-top .clinic-wrap{padding:18px 0 30px}
+.clinic-top .clinic-nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.clinic-top h1{font-size:clamp(34px,5.4vw,56px);line-height:1.1;margin:16px 0 0;letter-spacing:-.05em}
+.clinic-body{padding:28px 0 48px}
+.clinic-body section{margin:0 0 30px}
+.clinic-body h2{font-size:clamp(22px,3vw,29px);margin:0 0 12px;letter-spacing:-.035em}
+.clinic-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 0;border-top:1px solid #e6d5c3}
+.clinic-row strong{text-align:right;font-weight:700}
+.clinic-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.clinic-head h2{margin:0}
+.clinic-outline{border:1px solid #917484;border-radius:24px;padding:8px 17px;background:#fff6e9;color:#392238;font-weight:700}
+.clinic-note{color:#705969;font-size:15px;margin:5px 0 12px}
+.clinic-book{display:flex;align-items:center;justify-content:center;background:#392238;color:#fff4e4;border-radius:30px;min-height:54px;font-weight:700;margin-top:18px}
+.clinic-detail .pics div{width:210px}
+.clinic-detail .note{background:#fffaf4;color:#705969}
+.clinic-prices h3{font-size:18px;margin:18px 0 6px}
+.clinic-prices .clinic-row{font-size:15px;padding:9px 0}
+@media(max-width:760px){.clinic-wrap{width:calc(100% - 36px)}.clinic-top .clinic-wrap{padding:10px 0 22px}.clinic-body{padding-top:20px}.clinic-row{gap:8px}.clinic-row strong{max-width:55%}.clinic-detail .pics div{flex-basis:150px;height:180px}.clinic-detail .pics svg{height:165px}}
+
 </style>
 </head>
 <body>
@@ -2310,6 +2334,60 @@ if (!FORM) (() => {
     if (failed) street.insertAdjacentHTML('beforebegin', `<p class="district-note">${districtText('Не удалось загрузить заведения. Обновите страницу.','Joylarni yuklab bo‘lmadi. Sahifani yangilang.','Could not load venues. Refresh the page.')}</p>`);
     if (venues.length) pet();
   }
+
+  // Prices below are an illustrative snapshot of the linked Booking example.
+  const clinicPriceGroups = [{"title":"Консультация и диагностика","items":[["Осмотр и консультация","50 000 сум / чел."],["Снимок одного зуба","50 000 сум"],["Панорамный снимок","120 000 сум"],["План лечения","100 000 сум"]]},{"title":"Гигиена и отбеливание","items":[["Профессиональная чистка","250 000 – 400 000 сум"],["Укрепление эмали фтором","150 000 сум"],["Отбеливание в клинике","1 500 000 – 2 500 000 сум"],["Лечение дёсен","200 000 сум"]]},{"title":"Лечение зубов","items":[["Лечение кариеса, пломба","200 000 – 600 000 сум / полость"],["Художественная реставрация","500 000 – 900 000 сум / зуб"],["Лечение каналов","300 000 – 500 000 сум / канал"],["Временная пломба","50 000 сум"]]},{"title":"Детская стоматология","items":[["Осмотр ребёнка","50 000 сум"],["Лечение молочного зуба","150 000 – 400 000 сум / зуб"],["Герметизация фиссур","150 000 сум / зуб"],["Удаление молочного зуба","80 000 – 150 000 сум / зуб"]]},{"title":"Коронки и протезы","items":[["Металлокерамическая коронка","700 000 – 1 200 000 сум / зуб"],["Циркониевая коронка","1 500 000 – 2 500 000 сум / зуб"],["Керамический винир","2 000 000 – 3 500 000 сум / зуб"],["Съёмный протез","1 500 000 – 4 000 000 сум"]]},{"title":"Исправление прикуса","items":[["Консультация ортодонта","100 000 сум"],["Металлические брекеты","5 000 000 – 10 000 000 сум"],["Элайнеры","По договорённости"],["Ретейнер после лечения","500 000 – 900 000 сум"]]},{"title":"Удаление и хирургия","items":[["Удаление зуба","200 000 – 350 000 сум / зуб"],["Удаление зуба мудрости","500 000 – 1 000 000 сум / зуб"],["Вскрытие абсцесса","300 000 – 500 000 сум"]]},{"title":"Имплантация","items":[["Установка импланта","2 500 000 – 5 000 000 сум / зуб"],["Коронка на имплант","1 500 000 – 2 500 000 сум / зуб"],["Наращивание кости","2 000 000 – 4 000 000 сум"]]}];
+  const clinicPricePicks = [[0,0],[1,0],[2,0],[2,2],[1,2],[3,0],[6,0],[7,0]];
+  const clinicPriceRow = ([name, price]) => `<div class="clinic-row"><span>${esc(name)}</span><strong>${price === 'По договорённости' ? '' : '≈ '}${esc(price)}</strong></div>`;
+  function clinicSchedule(v) {
+    const days = districtText('Пн|Вт|Ср|Чт|Пт|Сб|Вс','Du|Se|Ch|Pa|Ju|Sh|Ya','Mon|Tue|Wed|Thu|Fri|Sat|Sun').split('|');
+    const entries = [1,2,3,4,5,6,0].map((d,i) => {
+      const s = v.schedule?.[d];
+      return {day:days[i], time:s?.from && s?.to ? s.from + '–' + s.to : districtText('Выходной','Dam olish kuni','Closed')};
+    });
+    const groups = [];
+    for (const entry of entries) {
+      const last = groups[groups.length-1];
+      if (last && last.time === entry.time) last.end = entry.day;
+      else groups.push({start:entry.day,end:entry.day,time:entry.time});
+    }
+    return groups.map(g => `<div class="clinic-row"><span>${esc(g.start + (g.end === g.start ? '' : '–' + g.end))}</span><strong>${esc(g.time)}</strong></div>`).join('');
+  }
+  function clinicDetail(v,c) {
+    document.title = String(v.name || v.id) + ' | Siena';
+    const rows = clinicPricePicks.map(([g,i]) => clinicPriceRow(clinicPriceGroups[g].items[i])).join('');
+    return `<div class="clinic-detail">
+      <header class="clinic-top"><div class="clinic-wrap"><div class="clinic-nav">
+        <a class="back" href="#stom">${ic('left')}${t('Стоматология')}</a>${langBox()}</div>
+        <h1>${esc(v.name || v.id)}</h1></div></header>
+      <main class="clinic-wrap clinic-body">
+        <section><h2>${districtText('Когда и где','Qachon va qayerda','When and where')}</h2>
+          ${clinicSchedule(v)}
+          <div class="clinic-row"><span>${t('Где')}</span><strong>${esc([v.area,v.address].filter(Boolean).join(', '))}</strong></div>
+        </section>
+        <section><div class="clinic-head"><h2>${districtText('Услуги и цены','Xizmatlar va narxlar','Services and prices')}</h2>
+          <button class="clinic-outline" data-act="clinicPrices">${districtText('Полный прайс','To‘liq narxlar','Full price list')} ${ic('right')}</button></div>
+          <p class="clinic-note">${districtText('Пример из Booking · цены ориентировочные','Booking namunasi · narxlar taxminiy','Booking example · indicative prices')}</p>
+          ${rows}
+          <a class="clinic-book" href="https://stom.siena.uz/">${t('Записаться')} ${ic('right')}</a>
+        </section>
+        <section><h2>${t('Картинки')}</h2><div class="pics">
+          <div>${house(c,String(v.name || v.id),1,280,false)}</div>
+          <div class="n">${house(c,String(v.name || v.id),1,280,true)}</div></div>
+          <p class="clinic-note">${districtText('Иллюстрации заведения','Joy rasmlari','Venue illustrations')}</p>
+        </section>
+        <section><h2>${t('Отзывы')}</h2><p class="note">${t('Отзывы появятся после первых настоящих визитов.')}</p></section>
+      </main></div>${foot()}`;
+  }
+  function showClinicPrices() {
+    dlg.innerHTML = `<div class="clinic-prices"><h2 id="dh">${districtText('Полный прайс','To‘liq narxlar','Full price list')}</h2>
+      <p class="clinic-note">${districtText('Пример из Booking. Цены ориентировочные, точную стоимость врач назовёт после осмотра.','Booking namunasi. Narxlar taxminiy, aniq narxni shifokor aytadi.','Booking example. Prices are indicative. Your dentist will confirm the cost.')}</p>
+      ${clinicPriceGroups.map(g => `<h3>${esc(g.title)}</h3>${g.items.map(clinicPriceRow).join('')}`).join('')}
+      <p class="clinic-note">Анестезия при лечении зубов — отдельно, 50 000 сум.</p>
+      <div class="acts"><button class="btn no" data-act="close">${t('Закрыть')}</button></div></div>`;
+    dlg.showModal();
+  }
+
   async function districtPlace(key) {
     const [id, venueId, extra] = key.split('-');
     const c = SITES.find(x => x.id === id);
@@ -2321,6 +2399,7 @@ if (!FORM) (() => {
       const v = (await publicVenues()).find(x => x.cat === id && x.id === venueId);
       if (!root.isConnected) return;
       if (!v) { root.innerHTML = back + `<p>${districtText('Заведение не найдено.','Joy topilmadi.','Venue not found.')}</p>`; return; }
+      if (id === 'stom' && venueId === 'behruzbek') { root.parentElement.outerHTML = clinicDetail(v,c); return; }
       document.title = String(v.name || v.id) + ' | Siena';
       const groups = Array.isArray(v.services) ? v.services : [];
       const money = n => n == null || n === '' ? '' : new Intl.NumberFormat(lang === 'uz' ? 'uz-UZ' : lang === 'en' ? 'en-US' : 'ru-RU').format(Number(n)) + ' ' + districtText('сум','so‘m','UZS');
@@ -2444,6 +2523,7 @@ if (!FORM) (() => {
     menu() { dlg.innerHTML = `<h2 id="dh">${t('Меню')}</h2><div class="go2">${SITES.map((x) => `<a href="${districtLink(x)}">${t(x.name)}${ic('right')}</a>`).join('')}${[...LINKS, ['privacy', 'Данные и приватность']].map(([h, n]) => `<a href="#${h}">${t(n)}${ic('right')}</a>`).join('')}<button data-act="sky2">${upcoming()}</button></div><div class="acts"><button class="btn no" data-act="close">${t('Закрыть')}</button></div>`; dlg.showModal(); },
     sky() { part = PARTS[(PARTS.indexOf(part) + 1) % 3]; night = part !== 'day'; paint(); const x = $('.street')?.scrollLeft; home(); if (x) $('.street').scrollLeft = x; $('.sky').focus({ preventScroll: true }); },
     sky2() { dlg.close(); act.sky(); },
+    clinicPrices: () => showClinicPrices(),
     districtSky() { part = PARTS[(PARTS.indexOf(part) + 1) % 3]; night = part !== 'day'; paint(); district(location.hash.slice(1)).then(() => $('.sky')?.focus({ preventScroll: true })); },
     districtFilter(d) { districtFree = Boolean(d.v); district(location.hash.slice(1)); },
     free(d) { free = Boolean(d.v); category(CATS.find((c) => c.id === location.hash.slice(1))); }, city(d) { me = null; city = d.v; map(); },
